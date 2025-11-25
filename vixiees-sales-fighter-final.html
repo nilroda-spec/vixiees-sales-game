@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIXIEES SALES FIGHTER - Arcade Training Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0033 50%, #330066 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 255, 0, 0.03) 2px,
+                    rgba(0, 255, 0, 0.03) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .arcade-container {
+            background: #000;
+            border: 6px solid;
+            border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00, #ff00ff) 1;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 
+                0 0 40px rgba(255, 0, 255, 0.5),
+                0 0 80px rgba(0, 255, 255, 0.3),
+                inset 0 0 40px rgba(255, 255, 0, 0.1);
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .arcade-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .arcade-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .arcade-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border-radius: 4px;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .main-title {
+            font-size: 28px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #00ff00;
+            text-shadow: 0 0 8px rgba(0, 255, 0, 0.8);
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .player-input {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .player-input input {
+            font-family: 'Press Start 2P', cursive;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            font-size: 11px;
+            width: 250px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .player-input input:focus {
+            outline: none;
+            border-color: #ffff00;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+
+        .btn-arcade {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: #000;
+            padding: 12px 20px;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin: 8px;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+            transition: all 0.3s;
+        }
+
+        .btn-arcade:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-item {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00;
+            padding: 6px 10px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            flex: 1;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .hud-label {
+            font-size: 8px;
+            color: #00ffff;
+            margin-bottom: 3px;
+        }
+
+        .hud-value {
+            font-size: 12px;
+            color: #ffff00;
+            text-shadow: 0 0 8px rgba(255, 255, 0, 0.8);
+        }
+
+        .question-container {
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ff00ff;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .question-text {
+            font-size: 10px;
+            line-height: 1.5;
+            color: #00ff00;
+            margin-bottom: 12px;
+            word-wrap: break-word;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .answer-btn {
+            font-family: 'Press Start 2P', cursive;
+            background: rgba(0, 50, 100, 0.8);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 8px;
+            font-size: 8px;
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.3;
+            min-height: 45px;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background: rgba(0, 100, 200, 0.9);
+            border-color: #ffff00;
+            color: #ffff00;
+            transform: translateX(3px);
+        }
+
+        .answer-btn.correct {
+            background: rgba(0, 255, 0, 0.3);
+            border-color: #00ff00;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
+
+        .scoreboard {
+            background: rgba(0, 0, 0, 0.95);
+            border: 4px solid #ffff00;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .scoreboard h2 {
+            font-size: 16px;
+            color: #ffff00;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.8);
+        }
+
+        .score-list {
+            list-style: none;
+            margin-bottom: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255, 255, 0, 0.1);
+            border-left: 4px solid #00ff00;
+        }
+
+        .score-rank {
+            color: #ff00ff;
+            font-size: 12px;
+            width: 40px;
+        }
+
+        .score-name {
+            color: #00ffff;
+            flex-grow: 1;
+            text-align: left;
+            margin: 0 10px;
+            font-size: 10px;
+        }
+
+        .score-points {
+            color: #00ff00;
+            font-size: 12px;
+            text-shadow: 0 0 8px rgba(0, 255, 0, 0.8);
+        }
+
+        .combo-indicator {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            color: #ffff00;
+            text-shadow: 0 0 30px rgba(255, 255, 0, 0.8);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .combo-indicator.show {
+            animation: comboFlash 1s;
+        }
+
+        @keyframes comboFlash {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+        }
+
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .sound-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 8px;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+        }
+
+        .sound-toggle {
+            font-size: 20px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .volume-slider {
+            width: 80px;
+            height: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .arcade-container {
+                width: 95%;
+                padding: 15px;
+            }
+            
+            .main-title {
+                font-size: 20px;
+            }
+            
+            .answers {
+                grid-template-columns: 1fr;
+            }
+            
+            .answer-btn {
+                font-size: 7px;
+            }
+        }
+
+        .instructions {
+            margin-top: 25px;
+            color: #00ffff;
+            font-size: 9px;
+            line-height: 1.6;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="sound-controls">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30">
+    </div>
+    <div class="combo-indicator" id="comboIndicator">COMBO!</div>
+    
+    <div class="arcade-container">
+        <div class="title">
+            <h1 class="main-title">VIXIEES SALES FIGHTER</h1>
+            <p class="subtitle">⚡ ENTRENA TU PODER DE VENTAS ⚡</p>
+        </div>
+
+        <!-- Pantalla de Inicio -->
+        <div id="startScreen" class="game-screen active">
+            <div class="player-input">
+                <input type="text" id="playerName" placeholder="INGRESA TU NOMBRE" maxlength="10" />
+            </div>
+            <div style="text-align: center;">
+                <button class="btn-arcade" id="startButton">🚀 INICIAR JUEGO</button>
+                <button class="btn-arcade" id="scoreButton">🏆 VER RANKING</button>
+            </div>
+            
+            <div class="instructions">
+                <p>📌 INSTRUCCIONES:</p>
+                <p>• RESPONDE CORRECTAMENTE PARA GANAR PUNTOS</p>
+                <p>• ACIERTA RÁPIDO PARA BONUS DE TIEMPO</p>
+                <p>• CONSIGUE COMBOS DE 3+ RESPUESTAS CORRECTAS</p>
+                <p>• COMPITE POR EL PRIMER LUGAR</p>
+            </div>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="gameScreen" class="game-screen">
+            <div class="game-hud">
+                <div class="hud-item">
+                    <div class="hud-label">JUGADOR</div>
+                    <div class="hud-value" id="currentPlayer">---</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">PUNTOS</div>
+                    <div class="hud-value" id="score">0</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">PREGUNTA</div>
+                    <div class="hud-value" id="questionNumber">1/20</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">TIEMPO</div>
+                    <div class="hud-value" id="timer">12</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">COMBO</div>
+                    <div class="hud-value" id="combo">x1</div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-text" id="questionText">
+                    Cargando pregunta...
+                </div>
+                <div class="answers" id="answersContainer">
+                    <!-- Las respuestas se generan dinámicamente -->
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn-arcade" id="endButton">⏹️ TERMINAR JUEGO</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Puntuaciones -->
+        <div id="scoreboardScreen" class="game-screen">
+            <div class="scoreboard">
+                <h2>🏆 RANKING DE CAMPEONES 🏆</h2>
+                <ul class="score-list" id="scoreList">
+                    <!-- Las puntuaciones se generan dinámicamente -->
+                </ul>
+                <button class="btn-arcade" id="backButton">🔙 VOLVER AL INICIO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preguntas del juego
+        const questions = [
+            {
+                question: "¿Cuál es el diferenciador clave de Vixiees vs otros CRMs?",
+                answers: [
+                    "Es más barato que HubSpot",
+                    "Tiene mejor interfaz",
+                    "Mientras otros CRMs SUGIEREN, Vixiees OBLIGA la ejecución",
+                    "Tiene más funcionalidades"
+                ],
+                correct: 2,
+                points: 100
+            },
+            {
+                question: "Un cliente dice: Los comerciales hacen lo que quieren. ¿En qué nivel está?",
+                answers: [
+                    "Unaware",
+                    "Solution Aware",
+                    "Problem Aware",
+                    "Product Aware"
+                ],
+                correct: 2,
+                points: 150
+            },
+            {
+                question: "¿Cuál es el ERROR FATAL con un cliente UNAWARE?",
+                answers: [
+                    "No educar al cliente",
+                    "Hablarle de precio o características",
+                    "No hacer seguimiento",
+                    "No mostrar el sistema completo"
+                ],
+                correct: 1,
+                points: 200
+            },
+            {
+                question: "¿Qué mensaje clave se usa con un cliente PROBLEM AWARE?",
+                answers: [
+                    "Mira lo que hacen tus competidores",
+                    "Aquí está el sistema completo",
+                    "Sé exactamente por qué pierdes ventas",
+                    "Así garantizamos que funcione"
+                ],
+                correct: 2,
+                points: 200
+            },
+            {
+                question: "¿Cuál es la REGLA DE ORO del documento?",
+                answers: [
+                    "Siempre cerrar en la primera llamada",
+                    "Entre más INCONSCIENTE, más EDUCACIÓN y menos VENTA",
+                    "Nunca hablar de precio al inicio",
+                    "Siempre mostrar todas las características"
+                ],
+                correct: 1,
+                points: 300
+            },
+            {
+                question: "Cliente con HubSpot dice: la implementación fue larga y no cambió la venta. ¿Nivel?",
+                answers: [
+                    "Problem Aware - Amplificar dolor",
+                    "Product Aware - Dar garantías",
+                    "Solution Aware - Mostrar sistema completo integrado",
+                    "Most Aware - Cerrar con precio"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "Cliente oscila entre problemas de seguimiento y quiero IA. ¿Qué indica?",
+                answers: [
+                    "Está confundido",
+                    "Es mentiroso",
+                    "Transición PROBLEM a SOLUTION, necesita ver el sistema completo",
+                    "Ya es PRODUCT AWARE"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "¿Por qué la frase No optimizamos, reemplazamos lo que no funciona es poderosa?",
+                answers: [
+                    "Suena innovador",
+                    "Es corta y memorable",
+                    "Posiciona a Vixiees como transformación total, no mejora incremental",
+                    "Menciona optimizar"
+                ],
+                correct: 2,
+                points: 250
+            },
+            {
+                question: "¿Cuándo usar HubSpot SUGIERE, Vixiees OBLIGA?",
+                answers: [
+                    "Solo con MOST AWARE",
+                    "Desde el primer contacto",
+                    "A partir de SOLUTION AWARE cuando comparan herramientas",
+                    "Nunca, es agresiva"
+                ],
+                correct: 2,
+                points: 200
+            },
+            {
+                question: "Cliente con DMS automotor como CRM. ¿Qué indica?",
+                answers: [
+                    "INCONSCIENTE con herramientas random",
+                    "PROBLEM AWARE sin soluciones",
+                    "SOLUTION AWARE adaptando herramientas no diseñadas para ventas",
+                    "PRODUCT AWARE con sistema completo"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "¿Por qué la brecha estrategia-ejecución es el meta-problema de Vixiees?",
+                answers: [
+                    "Suena sofisticado",
+                    "CEOs tienen estrategia pero vendedores no ejecutan consistentemente",
+                    "Es un problema de tecnología",
+                    "Es fácil de explicar"
+                ],
+                correct: 1,
+                points: 300
+            },
+            {
+                question: "Cliente pregunta API de Meta pero asigna manualmente. ¿Diagnóstico?",
+                answers: [
+                    "Miente sobre sus necesidades",
+                    "No sabe lo que quiere",
+                    "PRODUCT AWARE que entiende pero opera manualmente",
+                    "SOLUTION AWARE explorando"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "Un cliente dice solo estoy mirando opciones sin prisa. ¿Nivel?",
+                answers: [
+                    "Problem Aware",
+                    "Solution Aware",
+                    "Unaware (Inconsciente)",
+                    "Product Aware"
+                ],
+                correct: 2,
+                points: 150
+            },
+            {
+                question: "¿Qué busca un cliente PRODUCT AWARE?",
+                answers: [
+                    "Inspiración",
+                    "Alivio del dolor",
+                    "Opciones tecnológicas",
+                    "Confianza y garantías"
+                ],
+                correct: 3,
+                points: 200
+            },
+            {
+                question: "¿Error fatal con MOST AWARE?",
+                answers: [
+                    "No dar garantías",
+                    "Seguir vendiendo cuando ya quiere comprar",
+                    "Hablar de tecnología",
+                    "No mostrar el sistema"
+                ],
+                correct: 1,
+                points: 250
+            },
+            {
+                question: "¿Qué % de leads nunca recibe segunda llamada según el documento?",
+                answers: [
+                    "50%",
+                    "33%",
+                    "67%",
+                    "75%"
+                ],
+                correct: 2,
+                points: 150
+            },
+            {
+                question: "Cliente habla de Hubspot, CRM propio, Callbell. ¿En qué nivel está?",
+                answers: [
+                    "Problem Aware",
+                    "Solution Aware",
+                    "Unaware",
+                    "Product Aware"
+                ],
+                correct: 1,
+                points: 200
+            },
+            {
+                question: "¿Qué NO ve un cliente SOLUTION AWARE?",
+                answers: [
+                    "Que necesita tecnología",
+                    "Las herramientas disponibles",
+                    "El sistema completo que necesita",
+                    "Su problema de ventas"
+                ],
+                correct: 2,
+                points: 250
+            },
+            {
+                question: "¿Cuándo usar el script del GPS vs piloto automático?",
+                answers: [
+                    "Con INCONSCIENTES",
+                    "Con PROBLEM AWARE",
+                    "Con PRODUCT AWARE para diferenciar de CRMs tradicionales",
+                    "Con cualquier nivel"
+                ],
+                correct: 2,
+                points: 250
+            },
+            {
+                question: "Cliente: Si encaja en presupuesto tiramos pero sigue preguntando. ¿Qué pasa?",
+                answers: [
+                    "Está negociando",
+                    "No tiene presupuesto",
+                    "No está en MOST AWARE, es PRODUCT AWARE con dudas",
+                    "Quiere más info"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "¿Cuál es el script para mover de PROBLEM a SOLUTION?",
+                answers: [
+                    "¿Sabías que el 67% de leads nunca reciben segunda llamada?",
+                    "Tu problema no es los vendedores, es que no tienen sistema que obligue",
+                    "Olvídate de juntar 5 herramientas",
+                    "Mira lo que hacen tus competidores"
+                ],
+                correct: 1,
+                points: 300
+            },
+            {
+                question: "PROBLEM AWARE dice no tenemos mucha tecnología. ¿Por qué NO hablar de tech?",
+                answers: [
+                    "No tiene presupuesto",
+                    "Aún no conecta dolor con necesidad de sistema, solo ve síntomas",
+                    "Se asustará con complejidad",
+                    "No es momento de vender"
+                ],
+                correct: 1,
+                points: 250
+            },
+            {
+                question: "¿Qué mensaje se usa con PRODUCT AWARE?",
+                answers: [
+                    "Sé por qué pierdes ventas",
+                    "Así garantizamos que SÍ funcione esta vez",
+                    "Mira a tus competidores",
+                    "Aquí está el sistema completo"
+                ],
+                correct: 1,
+                points: 200
+            },
+            {
+                question: "Un cliente dice Necesito sistematizar ventas. ¿Qué busca?",
+                answers: [
+                    "Inspiración",
+                    "Alivio",
+                    "Opciones",
+                    "Confianza"
+                ],
+                correct: 3,
+                points: 150
+            },
+            {
+                question: "¿Cuándo usar la diferenciación clave de Vixiees?",
+                answers: [
+                    "Solo al final",
+                    "Cuando comparen con HubSpot o digan ya tenemos CRM",
+                    "Solo con UNAWARE",
+                    "Nunca en primera llamada"
+                ],
+                correct: 1,
+                points: 200
+            },
+            {
+                question: "¿En qué niveles hay 0% de CHURN según métricas?",
+                answers: [
+                    "Unaware y Problem",
+                    "Problem y Solution",
+                    "Solution y Product Aware",
+                    "Product y Most Aware"
+                ],
+                correct: 2,
+                points: 300
+            },
+            {
+                question: "¿Conclusión del análisis de métricas?",
+                answers: [
+                    "Enfocarse en todos por igual",
+                    "Solo Most Aware",
+                    "No perder tiempo con UNAWARE, enfocarse en SOLUTION y PRODUCT",
+                    "Convertir UNAWARE en PROBLEM"
+                ],
+                correct: 2,
+                points: 250
+            },
+            {
+                question: "Cliente pregunta directamente cuánto cuesta. ¿En qué nivel está?",
+                answers: [
+                    "Unaware",
+                    "Problem Aware",
+                    "Solution Aware",
+                    "Most Aware"
+                ],
+                correct: 3,
+                points: 150
+            },
+            {
+                question: "¿Cómo explicar Vixiees vs HubSpot en 30 segundos?",
+                answers: [
+                    "Vixiees es más barato",
+                    "HubSpot sugiere llamar. Vixiees asigna, obliga y escala si no se hace",
+                    "Vixiees tiene más funciones",
+                    "HubSpot es para grandes empresas"
+                ],
+                correct: 1,
+                points: 300
+            },
+            {
+                question: "Cliente con Excel enormes pero ya evaluó HubSpot. ¿Por qué lo rechazó?",
+                answers: [
+                    "Era muy caro",
+                    "HubSpot sugiere pero no obliga ejecución, mantiene el problema",
+                    "No se integra con Excel",
+                    "Implementación compleja"
+                ],
+                correct: 1,
+                points: 300
+            }
+        ];
+
+        // Variables del juego
+        let currentPlayer = '';
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let gameQuestions = [];
+        let timer = 12;
+        let timerInterval;
+        let combo = 0;
+        let soundEnabled = true;
+        let masterVolume = 0.3;
+        let currentMusic = null;
+        let musicInterval = null;
+
+        // Sistema de audio
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Música de fondo ethereal para pantalla de inicio
+        class MenuMusic {
+            constructor() {
+                this.playing = false;
+                this.noteIndex = 0;
+                this.interval = null;
+            }
+
+            play() {
+                if (this.playing) return;
+                this.playing = true;
+                
+                const etherealMelody = [
+                    {freq: 261, dur: 1.5}, // C
+                    {freq: 329, dur: 1.5}, // E
+                    {freq: 392, dur: 1.5}, // G
+                    {freq: 523, dur: 2.0}, // C alto
+                    {freq: 392, dur: 1.5}, // G
+                    {freq: 329, dur: 1.5}, // E
+                    {freq: 261, dur: 2.0}, // C
+                    {freq: 220, dur: 2.0}, // A bajo
+                    {freq: 261, dur: 1.5}, // C
+                    {freq: 311, dur: 1.5}, // Eb
+                    {freq: 392, dur: 2.0}  // G
+                ];
+
+                let noteIndex = 0;
+                this.interval = setInterval(() => {
+                    if (!soundEnabled || !this.playing) return;
+                    
+                    const note = etherealMelody[noteIndex];
+                    this.playNote(note.freq, note.dur, 'sine', 0.1);
+                    if (Math.random() > 0.5) {
+                        this.playNote(note.freq * 2, note.dur, 'sine', 0.05); // Armónico
+                    }
+                    
+                    noteIndex = (noteIndex + 1) % etherealMelody.length;
+                }, 600);
+            }
+
+            stop() {
+                this.playing = false;
+                if (this.interval) {
+                    clearInterval(this.interval);
+                    this.interval = null;
+                }
+            }
+
+            playNote(frequency, duration, type = 'sine', volume = 0.1) {
+                if (!soundEnabled) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                
+                // Envelope suave para sonido ethereal
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(volume * masterVolume, audioContext.currentTime + 0.2);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            }
+        }
+
+        // Música tipo Zelda para el juego
+        class GameMusic {
+            constructor() {
+                this.playing = false;
+                this.interval = null;
+            }
+
+            play() {
+                if (this.playing) return;
+                this.playing = true;
+                
+                const zeldaMelody = [
+                    {freq: 440, dur: 0.2}, // A
+                    {freq: 494, dur: 0.2}, // B
+                    {freq: 523, dur: 0.2}, // C
+                    {freq: 587, dur: 0.2}, // D
+                    {freq: 659, dur: 0.4}, // E
+                    {freq: 587, dur: 0.2}, // D
+                    {freq: 523, dur: 0.2}, // C
+                    {freq: 494, dur: 0.4}, // B
+                    {freq: 440, dur: 0.2}, // A
+                    {freq: 392, dur: 0.2}, // G
+                    {freq: 440, dur: 0.4}, // A
+                    {freq: 494, dur: 0.2}, // B
+                    {freq: 523, dur: 0.6}  // C
+                ];
+
+                const bassLine = [
+                    {freq: 220, dur: 1.0}, // A bajo
+                    {freq: 196, dur: 1.0}, // G bajo
+                    {freq: 220, dur: 1.0}, // A bajo
+                    {freq: 261, dur: 1.0}  // C bajo
+                ];
+
+                let melodyIndex = 0;
+                let bassIndex = 0;
+                let beatCount = 0;
+
+                this.interval = setInterval(() => {
+                    if (!soundEnabled || !this.playing) return;
+                    
+                    // Melodía principal
+                    if (beatCount % 2 === 0) {
+                        const note = zeldaMelody[melodyIndex];
+                        this.playNote(note.freq, note.dur, 'square', 0.15);
+                        melodyIndex = (melodyIndex + 1) % zeldaMelody.length;
+                    }
+                    
+                    // Línea de bajo
+                    if (beatCount % 8 === 0) {
+                        const bass = bassLine[bassIndex];
+                        this.playNote(bass.freq / 2, bass.dur, 'triangle', 0.2);
+                        bassIndex = (bassIndex + 1) % bassLine.length;
+                    }
+                    
+                    // Percusión ligera
+                    if (beatCount % 4 === 0) {
+                        this.playNote(150, 0.05, 'sawtooth', 0.1);
+                    }
+                    
+                    beatCount++;
+                }, 250);
+            }
+
+            stop() {
+                this.playing = false;
+                if (this.interval) {
+                    clearInterval(this.interval);
+                    this.interval = null;
+                }
+            }
+
+            playNote(frequency, duration, type = 'square', volume = 0.15) {
+                if (!soundEnabled) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                
+                gainNode.gain.setValueAtTime(volume * masterVolume, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            }
+        }
+
+        // Música de victoria/éxito
+        function playVictoryMusic() {
+            if (!soundEnabled) return;
+            
+            const victoryNotes = [
+                {freq: 523, dur: 0.2, delay: 0},    // C
+                {freq: 523, dur: 0.2, delay: 200},  // C
+                {freq: 523, dur: 0.2, delay: 400},  // C
+                {freq: 523, dur: 0.4, delay: 600},  // C
+                {freq: 415, dur: 0.4, delay: 1000}, // Ab
+                {freq: 466, dur: 0.4, delay: 1400}, // Bb
+                {freq: 523, dur: 0.2, delay: 1800}, // C
+                {freq: 466, dur: 0.2, delay: 2000}, // Bb
+                {freq: 523, dur: 0.8, delay: 2200}, // C
+                // Arpegio final
+                {freq: 523, dur: 0.2, delay: 3000}, // C
+                {freq: 659, dur: 0.2, delay: 3100}, // E
+                {freq: 784, dur: 0.2, delay: 3200}, // G
+                {freq: 1047, dur: 0.6, delay: 3300} // C alto
+            ];
+
+            victoryNotes.forEach(note => {
+                setTimeout(() => {
+                    playSound(note.freq, note.dur, 'square', 0.25);
+                    // Añadir armónicos para más riqueza
+                    playSound(note.freq * 2, note.dur, 'sine', 0.1);
+                    playSound(note.freq / 2, note.dur, 'triangle', 0.15);
+                }, note.delay);
+            });
+
+            // Efectos adicionales de celebración
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const freq = 800 + Math.random() * 400;
+                    playSound(freq, 0.1, 'sine', 0.05);
+                }, 3500 + i * 50);
+            }
+        }
+
+        const menuMusic = new MenuMusic();
+        const gameMusic = new GameMusic();
+
+        function playSound(frequency, duration, type = 'square', volume = 0.3) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(volume * masterVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playSound(523, 0.1);
+            setTimeout(() => playSound(659, 0.1), 100);
+            setTimeout(() => playSound(784, 0.2), 200);
+        }
+
+        function playWrongSound() {
+            playSound(200, 0.3, 'sawtooth');
+        }
+
+        function playComboSound() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => playSound(400 + i * 100, 0.1), i * 50);
+            }
+        }
+
+        // Inicializar estrellas
+        function initStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Funciones del juego
+        function startGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                alert('¡INGRESA TU NOMBRE, GUERRERO!');
+                return;
+            }
+
+            currentPlayer = playerName.toUpperCase();
+            score = 0;
+            combo = 0;
+            currentQuestionIndex = 0;
+            
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, 20);
+            
+            document.getElementById('currentPlayer').textContent = currentPlayer;
+            document.getElementById('score').textContent = score;
+            document.getElementById('combo').textContent = 'x1';
+            
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            // Cambiar de música de menú a música de juego
+            menuMusic.stop();
+            gameMusic.play();
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= gameQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const question = gameQuestions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionNumber').textContent = `${currentQuestionIndex + 1}/20`;
+
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = answer;
+                button.onclick = () => checkAnswer(index, button);
+                answersContainer.appendChild(button);
+            });
+
+            timer = 12;
+            updateTimer();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            document.getElementById('timer').textContent = timer;
+            
+            if (timer <= 0) {
+                clearInterval(timerInterval);
+                nextQuestion();
+            } else if (timer <= 5) {
+                document.getElementById('timer').style.color = '#ff0000';
+                if (timer === 3) playSound(880, 0.05, 'square', 0.1); // Advertencia
+            } else {
+                document.getElementById('timer').style.color = '#ffff00';
+            }
+            
+            timer--;
+        }
+
+        function checkAnswer(selectedIndex, buttonElement) {
+            clearInterval(timerInterval);
+            
+            const question = gameQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (selectedIndex === question.correct) {
+                buttonElement.classList.add('correct');
+                combo++;
+                
+                let points = question.points;
+                if (timer > 8) points += 50;
+                if (combo >= 3) {
+                    points *= 1.5;
+                    showCombo();
+                    playComboSound();
+                } else {
+                    playCorrectSound();
+                }
+                
+                score += Math.round(points);
+                document.getElementById('score').textContent = score;
+                document.getElementById('combo').textContent = `x${combo}`;
+            } else {
+                buttonElement.classList.add('wrong');
+                buttons[question.correct].classList.add('correct');
+                combo = 0;
+                document.getElementById('combo').textContent = 'x1';
+                playWrongSound();
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 1500);
+        }
+
+        function showCombo() {
+            const comboIndicator = document.getElementById('comboIndicator');
+            comboIndicator.textContent = `¡COMBO x${combo}!`;
+            comboIndicator.classList.add('show');
+            setTimeout(() => {
+                comboIndicator.classList.remove('show');
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            combo = 0;
+            document.getElementById('combo').textContent = 'x1';
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            
+            // Detener música del juego y tocar fanfarria de victoria
+            gameMusic.stop();
+            playVictoryMusic();
+            
+            saveScore(currentPlayer, score);
+            
+            // Esperar un poco antes de mostrar el scoreboard para que suene la música de victoria
+            setTimeout(() => {
+                showScoreboard();
+            }, 1000);
+        }
+
+        function saveScore(name, score) {
+            let scores = JSON.parse(localStorage.getItem('vixieesScores') || '[]');
+            scores.push({ name, score, date: new Date().toISOString() });
+            scores.sort((a, b) => b.score - a.score);
+            scores = scores.slice(0, 10);
+            localStorage.setItem('vixieesScores', JSON.stringify(scores));
+        }
+
+        function showScoreboard() {
+            const scores = JSON.parse(localStorage.getItem('vixieesScores') || '[]');
+            const scoreList = document.getElementById('scoreList');
+            
+            scoreList.innerHTML = '';
+            
+            if (scores.length === 0) {
+                scoreList.innerHTML = '<li style="color: #00ffff; padding: 15px;">NO HAY PUNTUACIONES AÚN</li>';
+            } else {
+                scores.forEach((score, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'score-item';
+                    
+                    let rankEmoji = '';
+                    if (index === 0) rankEmoji = '🥇';
+                    else if (index === 1) rankEmoji = '🥈';
+                    else if (index === 2) rankEmoji = '🥉';
+                    else rankEmoji = `#${index + 1}`;
+                    
+                    li.innerHTML = `
+                        <span class="score-rank">${rankEmoji}</span>
+                        <span class="score-name">${score.name}</span>
+                        <span class="score-points">${score.score} PTS</span>
+                    `;
+                    scoreList.appendChild(li);
+                });
+            }
+            
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('scoreboardScreen').classList.add('active');
+            
+            // Después de mostrar el scoreboard, volver a la música del menú
+            setTimeout(() => {
+                menuMusic.play();
+            }, 4000);
+        }
+
+        function showStartScreen() {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('startScreen').classList.add('active');
+            document.getElementById('playerName').value = '';
+            
+            // Detener cualquier música y volver a la del menú
+            gameMusic.stop();
+            menuMusic.play();
+        }
+
+        // Event listeners
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (!soundEnabled) {
+                menuMusic.stop();
+                gameMusic.stop();
+            } else {
+                // Reanudar la música correspondiente
+                const gameScreen = document.getElementById('gameScreen');
+                if (gameScreen.classList.contains('active')) {
+                    gameMusic.play();
+                } else {
+                    menuMusic.play();
+                }
+            }
+        });
+
+        document.getElementById('volumeSlider').addEventListener('input', function(e) {
+            masterVolume = e.target.value / 100;
+        });
+
+        document.getElementById('startButton').addEventListener('click', startGame);
+        document.getElementById('scoreButton').addEventListener('click', function() {
+            menuMusic.stop();
+            showScoreboard();
+            setTimeout(() => menuMusic.play(), 500);
+        });
+        document.getElementById('endButton').addEventListener('click', endGame);
+        document.getElementById('backButton').addEventListener('click', showStartScreen);
+
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startGame();
+            }
+        });
+
+        // Inicializar
+        window.onload = function() {
+            initStars();
+            localStorage.removeItem('vixieesScores');
+            // Iniciar música del menú
+            setTimeout(() => {
+                menuMusic.play();
+            }, 500);
+        };
+    </script>
+</body>
+</html>
